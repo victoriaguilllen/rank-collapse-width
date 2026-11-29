@@ -56,10 +56,13 @@ $(n-1)\cdot\tfrac1n \approx 1$ y no desaparecen; en $\sr(\Sigma)$ suman
 $(n-1)\cdot\tfrac1{n^2} \to 0$.
 
 \paragraph{Simulaciones.}
-Comparamos dos modelos, con $n$ de $16$ a $2048$ y 10 semillas: (a)~el que
-usan los autores en su código, $A = \softmax(G)$ con $G$ de entradas i.i.d.\
-$\mathcal N(-\tfrac{\log 2}{2}, \log 2)$, que no depende de~$X$, y (b)~la
-atención softmax de~\eqref{eq:atencion} con $\sigma_{qk} = 1$.
+Comparamos dos modelos, con $n$ de $16$ a $2048$ y 10 semillas.
+(a)~$A = \softmax(G)$, con $G$ de entradas i.i.d.\
+$\mathcal N(-\tfrac{\log 2}{2}, \log 2)$. No depende de~$X$: es una matriz de
+Markov aleatoria, justo el caso que cubre la teoría, y es la que usan los
+autores en casi todas sus simulaciones. En el resto del informe la llamamos
+\emph{modelo de los autores}. (b)~La atención softmax
+de~\eqref{eq:atencion} con $\sigma_{qk} = 1$, en la que $A$ sí depende de~$X$.
 En la \cref{fig:exp1}, $\sigma_1(A)$ tiende a~$1$ ($1{,}0002$ con $n = 2048$) y
 $\sigma_2(A)$ cae con pendiente $-0{,}50$ en~(a) y $-0{,}49$ en~(b)
 (ajuste con $n\ge 64$). En~(a), $\sqrt n\,\sigma_2 \approx 2{,}0$--$2{,}1$,

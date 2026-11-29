@@ -1,4 +1,27 @@
 % Responsable: @gvidalquadras · Revisora: @victoriaguilllen (issue #22)
 \section{Conclusiones y limitaciones}\label{sec:conclusiones}
 
-\pendiente{Conclusiones y limitaciones (p.\,ej., los resultados solo valen en la inicialización).}
+Las simulaciones confirman la idea central de \textcite{naitsaada2025mind}. En
+la inicialización, la matriz de atención tiene un valor singular igual a~$1$ y
+el resto de orden $1/\sqrt n$, y por eso una sola capa ya junta todos los
+tokens cerca de su media cuando la secuencia es larga. Al apilar capas, el
+rango cae a~$1$ desde la primera y el gradiente crece como $(\sqrt n)^{L}$.
+Quitar la dirección~$\ones$ con $\Aperp$ corrige las dos cosas en el modelo
+de los autores: el rango se mantiene al nivel de una red sin gap y el
+gradiente queda estable.
+
+Dos resultados no coinciden del todo con el paper. Con la atención softmax el
+gap existe, pero $\sqrt n\,\sigma_2(A)$ se queda en $\approx 3{,}1$ y no en~$2$,
+probablemente porque sus entradas no son independientes. Y el stable rank llega a~$1$ más
+despacio de lo que dicen las cotas: como $n^{1-2\ell}$ en la capa~$\ell$, no
+como $n^{1-4\ell}$. Ninguna de las dos cosas cambia las conclusiones.
+
+El trabajo tiene varias limitaciones. Todo el análisis es en la
+inicialización: no hemos entrenado ninguna red, y no sabemos si el gap
+reaparece durante el entrenamiento. Las redes que simulamos no tienen
+conexiones residuales ni MLP, que en un transformer real podrían frenar el colapso.
+La teoría es asintótica: con logits grandes (temperatura baja) el colapso no
+se ve hasta valores de~$n$ mayores que los que hemos simulado. Por último,
+cuando $A$ depende de los tokens, el arreglo solo retrasa el colapso, porque
+$A$ hereda la pérdida de rango de~$X$; la teoría, pensada para una $A$
+aleatoria que no depende de~$X$, no cubre este caso.
