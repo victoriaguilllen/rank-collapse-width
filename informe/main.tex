@@ -14,6 +14,7 @@
 \usepackage{csquotes}
 \usepackage[backend=biber,style=numeric-comp,sorting=nyt,maxbibnames=99,giveninits=true]{biblatex}
 \addbibresource{refs.bib}
+\setlength{\emergencystretch}{1.5em}  % evita líneas que se salen del margen
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \usepackage[spanish,capitalise,nameinlink]{cleveref}
 \crefname{section}{Sección}{Secciones}
@@ -34,7 +35,13 @@
 \maketitle
 
 \begin{abstract}
-  \pendiente{Resumen de 4--5 líneas (se escribe al final).}
+  En la inicialización, la matriz de atención de un transformer tiene un
+  valor singular igual a~$1$ y el resto de orden $1/\sqrt n$, donde $n$ es la
+  longitud de la secuencia. Siguiendo a Nait Saada, Naderi y Tanner (2025),
+  explicamos por qué este gap espectral hace que una sola capa junte todos
+  los tokens cerca de su media, y cómo empeora con la profundidad y en los
+  gradientes. Lo comprobamos con simulaciones, junto con el arreglo que
+  proponen, $A - \tfrac1n\ones\ones^{\top}$, y señalamos dónde no basta.
 \end{abstract}
 
 \input{secciones/1_introduccion}
@@ -43,6 +50,7 @@
 \input{secciones/4_arreglo}
 \input{secciones/5_conclusiones}
 
+\clearpage
 \printbibliography
 
 \end{document}

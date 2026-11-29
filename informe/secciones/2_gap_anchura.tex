@@ -37,12 +37,16 @@ $\sr(XX^{\top}) = n$, pero:
 \end{teorema}
 
 \paragraph{Simulaciones.}
-Comparamos el modelo de los autores ($A = \softmax(G)$, con $G$ de entradas
-i.i.d.\ $\mathcal N(-\tfrac{\log 2}{2}, \log 2)$) con la softmax
-de~\eqref{eq:atencion} con $\sigma_{qk} = 1$, para $n$ de $16$ a $2048$
-(\cref{fig:gap}). Se cumplen los dos teoremas: $\sigma_1 \to 1$, $\sigma_2$ cae
-con pendiente $-0{,}5$ ($\sqrt n\,\sigma_2 \approx 2$ en el modelo de los
-autores y $\approx 3{,}2$ con softmax), y $\sr(\Sigma)$ llega a $1{,}00$. Con
+Comparamos dos modelos, con $n$ de $16$ a $2048$ y 10 semillas.
+(a)~$A = \softmax(G)$, con $G$ de entradas i.i.d.\
+$\mathcal N(-\tfrac{\log 2}{2}, \log 2)$. No depende de~$X$: es una matriz de
+Markov aleatoria, justo el caso que cubre la teoría, y la que usan los autores
+en casi todas sus simulaciones; en el resto del informe la llamamos
+\emph{modelo de los autores}. (b)~La atención softmax
+de~\eqref{eq:atencion} con $\sigma_{qk} = 1$, en la que $A$ sí depende de~$X$.
+Se cumplen los dos teoremas (\cref{fig:gap}): $\sigma_1 \to 1$, $\sigma_2$ cae
+con pendiente $-0{,}5$ ($\sqrt n\,\sigma_2 \approx 2$ en~(a) y $\approx 3{,}2$
+en~(b), es decir, $\sigma \approx 1{,}6$), y $\sr(\Sigma)$ llega a $1{,}00$. Con
 $\Aperp$, en cambio, $\sr(\Sigma)$ crece linealmente con~$n$
 (\cref{sec:arreglo}).
 Dos matices. El paper da $\lvert\sr(\Sigma) - 1\rvert = O(n^{-3})$, pero
@@ -51,7 +55,7 @@ grandes (temperatura $0{,}25$) no hay colapso hasta $n = 2048$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{seccion2_gap_rango}
+  \includegraphics[width=0.85\linewidth]{seccion2_gap_rango}
   \caption{Una capa de atención con $XX^{\top} = I$ (media $\pm$ desviación
     típica, 10 semillas). (a)~$\sigma_1$ se queda en~$1$ y $\sigma_2$ cae como
     $1/\sqrt n$. (b)~Rango estable de la salida: sin arreglo colapsa a~$1$;

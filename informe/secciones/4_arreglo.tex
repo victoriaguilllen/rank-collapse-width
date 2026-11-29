@@ -2,9 +2,33 @@
 % Extensión: 0,5 págs.
 \section{El arreglo: eliminar el gap}\label{sec:arreglo}
 
-\pendiente{Qué hace $\Aperp = A - \tfrac{1}{n}\ones\ones^{\top}$ y por qué elimina el gap.}
+La propuesta de \textcite{naitsaada2025mind} es quitar a $A$ la parte que
+provoca el colapso y usar
+\[
+  \Aperp = A - \tfrac{1}{n}\ones\ones^{\top}.
+\]
+Como $A\ones = \ones$, se cumple $\Aperp\ones = 0$: desaparece la dirección
+del valor singular~$1$ y queda la parte de tamaño $O(1/\sqrt n)$. Para que la
+señal no se apague, la salida se reescala por un factor de orden~$\sqrt n$,
+que en el código de los autores pone $\Wv$ (entradas $\mathcal N(0,1)$,
+$d = n$). Con una sola capa, $\sr(\Sigma)$ pasa a crecer linealmente con~$n$
+(\cref{fig:gap}\,(b)).
 
-% Contenido previsto:
-%  - Definición de \Aperp y efecto sobre el espectro.
-%  - Qué garantiza el paper y cambios de escalado que propone.
-%  - Resultados con y sin arreglo (exp. 3–4).
+\paragraph{Con el modelo de los autores el arreglo funciona.}
+Con $\Aperp$ el rango ya no cae a~$1$: se queda cerca de la referencia
+$A = I$, crece con~$n$ y en capas profundas incluso la supera ($7{,}05$
+frente a $5{,}45$ con $n = 1024$ y $L = 32$; \cref{fig:exp3}\,(a)). La norma
+del gradiente se mantiene estable ($\approx 30$ con $n = 1024$;
+\cref{fig:exp4}\,(a)), porque las direcciones que quedan en $\Aperp$, de
+tamaño $\approx 2/\sqrt n$, compensan el $\sqrt d$ que añade $\Wv$.
+
+\paragraph{Con la atención softmax no basta.}
+Aquí el arreglo solo retrasa el colapso, que llega hacia la capa 5--10
+(\cref{fig:exp3}\,(b)), y no es por haber elegido $\sigma_{qk} = 1$: con
+$0{,}5$ y $0{,}25$ pasa igual. La diferencia es que $A$ se calcula a partir de
+los tokens, así que cuando $X$ pierde rango, $A$ también: con $n = 256$,
+$\sr\bigl(\Aperp(\Aperp)^{\top}\bigr)$ baja de $21{,}7$ a $1{,}0$ en seis capas,
+mientras que en el modelo de los autores se queda entre 14 y~32. El arreglo
+solo quita la dirección~$\ones$ y no corrige esto. Además, con $\Aperp$ la
+norma del gradiente sube hasta $\approx 10^{3}$ (\cref{fig:exp4}\,(b)); no
+hemos comprobado por qué.
