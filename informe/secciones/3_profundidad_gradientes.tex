@@ -2,10 +2,60 @@
 % Extensión: 0,5 págs. Figuras: exp. 3 (stable rank por capa) y exp. 4 (gradientes).
 \section{Consecuencias: colapso en profundidad y gradientes}\label{sec:profundidad}
 
-\pendiente{Consecuencias del gap en profundidad y en los gradientes.}
+\textcite{dong2021attention} demostraron que en una red formada solo por capas
+de atención, sin conexiones residuales ni MLP, el rango de los tokens cae de
+forma doblemente exponencial con la profundidad. El gap espectral de la
+\cref{sec:gap} ayuda a entender por qué. Cada capa multiplica los tokens por
+$A$, y como $A$ se parece a $\tfrac{1}{n}\ones\ones^{\top}$, la salida se
+acerca a una matriz con todas las filas iguales. Al apilar capas, el efecto se
+acumula.
 
-% Contenido previsto:
-%  - Contexto: colapso en profundidad (\textcite{dong2021attention}).
-%  - Cómo el gap acelera el colapso con las capas.
-%  - Gradientes que se desvanecen/explotan.
-%  - Figuras: exp3_depth, exp4_gradients (carpeta figuras/).
+Para verlo hemos simulado una red de $L = 32$ capas,
+$X_{\ell+1} = \operatorname{LN}(A_\ell X_\ell \Wv^{\ell})$, con entrada
+isométrica ($X_0 X_0^{\top} = I$, $d = n$), $\Wv^{\ell}$ con entradas
+$\mathcal{N}(0,1)$ y LayerNorm después de cada capa, como en el código de
+\textcite{naitsaada2025mind}. En cada capa medimos $\sr(X_\ell X_\ell^{\top})$,
+que es la medida que usa el paper, para $n = 64$, $256$ y $1024$ y cinco
+semillas. Probamos dos modelos de atención: el de los autores, en el que $A$ es
+la softmax de una matriz de logits gaussianos que no depende de $X$, y el de
+una capa real, $A(X) = \softmax(X\Wq\Wk^{\top}X^{\top}/\sqrt{d})$ con pesos
+$\mathcal{N}(0,1)$. Como referencia usamos la misma red con $A = I$, que no
+tiene gap.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{exp3_depth}
+  \caption{Stable rank de $X_\ell X_\ell^{\top}$ en cada capa de una red de
+    atención con LayerNorm después de cada capa (media $\pm$ desviación típica,
+    5 semillas). Líneas continuas: sin arreglo; discontinuas: con $\Aperp$; de
+    puntos: referencia $A = I$.}
+  \label{fig:exp3}
+\end{figure}
+
+La \cref{fig:exp3} muestra el resultado. Sin arreglo (líneas continuas), el
+stable rank baja a menos de $1{,}1$ ya en la primera capa, en los dos modelos
+y para todos los valores de~$n$: basta una capa para que los tokens sean
+prácticamente iguales. Esto no se debe solo a la profundidad. Con $A = I$
+(líneas de puntos) el rango también baja, por el producto de las matrices
+$\Wv^{\ell}$ aleatorias, pero poco a poco: con $n = 1024$ todavía está entre
+$5{,}5$ y $6{,}6$ tras 32 capas. La
+diferencia entre las dos curvas es lo que añade el gap. Las curvas con arreglo
+se comentan en la \cref{sec:arreglo}.
+
+\pendiente{Gradientes (exp.~4): norma del gradiente por capa con y sin arreglo,
+  y relación con \textcite{noci2022signal}.}
+
+% Contenido previsto para los gradientes:
+%  - Figura exp4_gradients (carpeta figuras/).
+%  - Qué se mide: ‖∂X_L/∂W_V^ℓ‖_F con ℓ = 2 fija y L = 2..32, como en el código
+%    de las autoras.
+%  - MENCIONAR EL TRUCO: el jacobiano tiene (n·d)×d² entradas (10¹² con n = 1024),
+%    así que no lo calculamos entero. Usamos que E‖J E‖²_F = ‖J‖²_F si E tiene
+%    entradas N(0,1) (estimador de Hutchinson), con k = 8 direcciones aleatorias
+%    y diferenciación automática en modo forward (una pasada da todas las L).
+%    Lo comprobamos contra el jacobiano exacto en redes pequeñas (tests/test_exp4.py).
+%  - Configuración: panel (a) sin LayerNorm (con LN el efecto desaparece, porque
+%    reescala cada capa); panel (b) con LayerNorm (sin ella la softmax se satura).
+%  - Ojo: aquí sí importa la escala de W_V (N(0,1), la del paper). La referencia
+%    A = I también explota: el crecimiento viene de W_V (≈ √d por capa); A conserva
+%    ese crecimiento en la dirección 𝟙 (σ₁ = 1) y A^⊥ lo compensa (σ ≈ 2/√n).
