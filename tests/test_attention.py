@@ -94,3 +94,11 @@ def test_teorema_1_entrada_isometrica():
         assert s[0] == pytest.approx(1, abs=0.05)
         escalados.append(np.sqrt(n) * s[1])
     assert escalados[1] == pytest.approx(escalados[0], rel=0.25)
+
+
+def test_pesos_fijos_van_juntos(X):
+    W = np.ones((X.shape[1], 4))
+    with pytest.raises(ValueError, match="juntos"):
+        random_attention_matrix(X, W_Q=W)
+    with pytest.raises(ValueError, match="juntos"):
+        random_attention_matrix(X, W_K=W)
