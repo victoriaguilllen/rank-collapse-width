@@ -1,25 +1,112 @@
 % Responsable: @victoriaguilllen · Revisora: @gvidalquadras (issue #18)
-% Extensión: 1–1,5 págs. Figuras: exp. 1 (gap vs n) y exp. 2 (stable rank vs n).
+% Figuras: figuras/exp1_gap_vs_n (sims/exp1_gap_vs_n.py) y figuras/exp2_rank_vs_n (sims/exp2_rank_vs_n.py).
 \section{Gap espectral y colapso de rango en anchura}\label{sec:gap}
 
-\pendiente{Definiciones y resultado principal.}
+\paragraph{Por qué $A$ siempre tiene un valor singular igual a 1.}
+La softmax da filas positivas que suman~$1$, así que $A\ones = \ones$: el
+vector de unos es un autovector con autovalor~$1$, y por tanto $\sigma_1(A) \ge 1$.
+Esta dirección tiene un significado claro: la matriz $\tfrac{1}{n}\ones\ones^{\top}$
+sustituye cada token por la media de todos, es decir,
+$\tfrac{1}{n}\ones\ones^{\top} X$ tiene todas sus filas iguales a
+$\bar x = \tfrac{1}{n}\sum_i x_i$.
 
-% Contenido previsto:
-%  - Definición de matriz estocástica por filas; por qué sigma_1(A) = 1 (dirección \ones).
-%  - Modelo aleatorio en inicialización (pesos N(0, sigma_qk^2), X X^T = I).
-%  - Teorema: sigma_1(A) -> 1, sqrt(n) sigma_2(A) -> 2 sigma.
-%  - Definición de stable rank: \sr(M) = \normF{M}^2 / \norm{M}^2.
-%  - Intuición de la prueba y por qué A ≈ (1/n) \ones\ones^T implica colapso en anchura.
-%
-% \begin{figure}[t]
-%   \centering
-%   \begin{subfigure}{0.48\linewidth}
-%     \includegraphics[width=\linewidth]{exp1_gap_vs_n}
-%     \caption{$\sigma_1$ y $\sigma_2$ frente a $n$.}
-%   \end{subfigure}\hfill
-%   \begin{subfigure}{0.48\linewidth}
-%     \includegraphics[width=\linewidth]{exp2_rank_vs_n}
-%     \caption{Rango estable de $AX$ frente a $n$.}
-%   \end{subfigure}
-%   \caption{...}\label{fig:gap}
-% \end{figure}
+\paragraph{Modelo en la inicialización.}
+Como en~\cite{naitsaada2025mind}, tomamos una entrada isométrica
+($XX^{\top} = I$: tokens ortonormales, sin ninguna dirección privilegiada),
+pesos $\Wq, \Wk$ con entradas i.i.d.\ $\mathcal N(0, \sigma_{qk}^2)$ y
+$\Wv$ con entradas i.i.d.\ $\mathcal N(0, 1)$. La salida de la capa es
+$Y = A X \Wv$. Nos preguntamos qué ocurre cuando $n$ crece.
+
+\begin{teorema}[gap espectral~\cite{naitsaada2025mind}]\label{teo:gap}
+  Si $XX^{\top} = I$, casi seguro
+  \[
+    \lim_{n\to\infty} \sigma_1(A) = 1
+    \qquad\text{y}\qquad
+    \lim_{n\to\infty} \sqrt{n}\,\sigma_2(A) = 2\sigma,
+  \]
+  donde $\sigma$ es una constante que solo depende de $\sigma_{qk}$.
+\end{teorema}
+
+Es decir, el mayor valor singular se queda en~$1$ y todos los demás son de
+orden $1/\sqrt n$: entre ellos se abre un hueco que crece con~$n$.
+
+\paragraph{Intuición.}
+Por simetría, cada entrada de $A$ vale $1/n$ en media, y podemos escribir
+$A = \tfrac{1}{n}\ones\ones^{\top} + \Aperp$. La primera parte tiene rango~$1$
+y valor singular~$1$. La segunda tiene entradas centradas, de tamaño $\sim 1/n$
+y casi independientes; por teoría de matrices aleatorias, una matriz
+$n\times n$ así tiene norma $\sim \sqrt n \cdot \tfrac1n = 1/\sqrt n$. Para
+matrices de Markov con entradas i.i.d.\ el límite se conoce con
+exactitud~\cite{bordenave2011circular}: con nuestra normalización,
+$\sqrt n\,\sigma_2(A) \to 2$.
+
+\paragraph{Consecuencia: colapso de rango en anchura.}
+Como $A \approx \tfrac1n\ones\ones^{\top}$, la salida es
+$Y \approx \ones\,\bar x^{\top}\Wv$: todos los tokens se parecen a la media.
+Para medirlo usamos el \emph{rango estable}~\cite{rudelson2007sampling}
+$\sr(M) = \normF{M}^2/\norm{M}^2 = \sum_i \sigma_i^2(M)/\sigma_1^2(M)$, que
+está entre~$1$ y $\operatorname{rango}(M)$. Igual que el paper, lo aplicamos a
+$\Sigma = YY^{\top}$, de modo que
+$\sr(\Sigma) = \sum_i \sigma_i^4(Y)/\sigma_1^4(Y)$. La entrada tiene
+$\sr(XX^{\top}) = n$.
+
+\begin{teorema}[colapso en anchura~\cite{naitsaada2025mind}]\label{teo:colapso}
+  Si $XX^{\top} = I$, con probabilidad abrumadora
+  $\lim_{n\to\infty} \sr(\Sigma) = 1$.
+\end{teorema}
+
+Usar potencias cuartas importa. Fuera de la primera dirección, $Y$ conserva una
+energía total de orden~$1$, pero repartida en $n-1$ direcciones de tamaño
+$1/\sqrt n$. En $\sr(Y)$, con cuadrados, esas direcciones suman
+$(n-1)\cdot\tfrac1n \approx 1$ y no desaparecen; en $\sr(\Sigma)$ suman
+$(n-1)\cdot\tfrac1{n^2} \to 0$.
+
+\paragraph{Simulaciones.}
+Comparamos dos modelos de atención, con $n$ de $16$ a $2048$ y 10 semillas:
+(a)~el modelo que usan los autores en su código, $A = \softmax(G)$ con $G$
+fija de entradas i.i.d.\ $\mathcal N(-\tfrac{\log 2}{2}, \log 2)$, que es una
+matriz de Markov i.i.d.; y (b)~la atención softmax de~\eqref{eq:atencion} con
+$\sigma_{qk} = 1$.
+En la \cref{fig:exp1}, $\sigma_1(A)$ tiende a~$1$ ($1{,}0002$ con $n = 2048$) y
+$\sigma_2(A)$ cae con pendiente $-0{,}50$ en~(a) y $-0{,}49$ en~(b)
+(ajuste con $n\ge 64$). En~(a), $\sqrt n\,\sigma_2 \approx 2{,}0$--$2{,}1$,
+como predice la teoría; en~(b), $\sqrt n\,\sigma_2 \approx 3{,}1$--$3{,}3$, es
+decir, $\sigma \approx 1{,}6$.
+En la \cref{fig:exp2}, sin arreglo, $\sr(\Sigma)$ vale ya $1{,}00$ con
+$n = 2048$ en los dos modelos, y la distancia de $Y$ a rango~$1$ cae como
+$1/\sqrt n$. Una observación: el paper afirma que
+$\lvert\sr(\Sigma) - 1\rvert = O(n^{-3})$, pero en nuestras simulaciones
+$\sr(\Sigma) - 1$ decrece aproximadamente como $1/n$ (pendiente $-0{,}9$), que es
+lo que da el razonamiento del párrafo anterior. Con el arreglo de la
+\cref{sec:arreglo}, en cambio, $\sr(\Sigma)$ crece linealmente con~$n$.
+
+\paragraph{Temperatura.}
+Dividir los logits por una temperatura $\tau$ equivale a tomar
+$\sigma_{qk} = 1/\sqrt\tau$. Con $\tau \ge 1$ (atención más uniforme) el gap y
+el colapso aparecen igual que antes, ya con $n$ pequeño. Con $\tau$ pequeña
+(atención más ``picuda''), en cambio, no se ven en el rango simulado: con
+$\tau = 0{,}25$ y $n = 2048$, $\sigma_2(A) \approx 1{,}4$ no decrece y
+$\sr(\Sigma) \approx 55$. El teorema sigue siendo cierto, pero es asintótico:
+cuanto más grandes son los logits, mayor tiene que ser $n$ para que se cumpla.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{exp1_gap_vs_n}
+  \caption{Valores singulares $\sigma_1$ y $\sigma_2$ de la matriz de atención
+    frente a $n$ (media $\pm$ desviación típica, 10 semillas). (a)~Modelo de
+    Markov de los autores, con la curva teórica $2/\sqrt n$. (b)~Atención
+    softmax con $XX^{\top} = I$ y $\sigma_{qk} = 1$, con una recta de pendiente
+    $-1/2$ como referencia.}
+  \label{fig:exp1}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{exp2_rank_vs_n}
+  \caption{Colapso de rango en anchura con una capa, $Y = AX\Wv$ y $XX^{\top} = I$.
+    (a)~Rango estable de $\Sigma = YY^{\top}$: sin arreglo se queda en~$1$;
+    con $\Aperp$ crece linealmente con~$n$. La línea punteada es el de la
+    entrada, $n$. (b)~Distancia relativa de $Y$ a la matriz de rango~1 más
+    cercana, $\sigma_2(Y)/\sigma_1(Y)$.}
+  \label{fig:exp2}
+\end{figure}
