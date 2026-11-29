@@ -3,11 +3,8 @@
 \section{Gap espectral y colapso de rango en anchura}\label{sec:gap}
 
 \paragraph{Por qué $A$ siempre tiene un valor singular igual a 1.}
-La softmax da filas positivas que suman~$1$, así que $A\ones = \ones$: el
-vector de unos es un autovector con autovalor~$1$, y por tanto $\sigma_1(A) \ge 1$.
-Esta dirección tiene un significado claro: la matriz $\tfrac{1}{n}\ones\ones^{\top}$
-sustituye cada token por la media de todos, es decir,
-$\tfrac{1}{n}\ones\ones^{\top} X$ tiene todas sus filas iguales a
+Las filas de $A$ suman~$1$, así que $A\ones = \ones$ y $\sigma_1(A) \ge 1$. La
+matriz $\tfrac{1}{n}\ones\ones^{\top}$ sustituye cada token por la media
 $\bar x = \tfrac{1}{n}\sum_i x_i$.
 
 \paragraph{Modelo en la inicialización.}
@@ -26,9 +23,6 @@ $Y = A X \Wv$. Nos preguntamos qué ocurre cuando $n$ crece.
   \]
   donde $\sigma$ es una constante que solo depende de $\sigma_{qk}$.
 \end{teorema}
-
-Es decir, el mayor valor singular se queda en~$1$ y todos los demás son de
-orden $1/\sqrt n$: entre ellos se abre un hueco que crece con~$n$.
 
 \paragraph{Intuición.}
 Por simetría, cada entrada de $A$ vale $1/n$ en media, y podemos escribir
@@ -62,11 +56,10 @@ $(n-1)\cdot\tfrac1n \approx 1$ y no desaparecen; en $\sr(\Sigma)$ suman
 $(n-1)\cdot\tfrac1{n^2} \to 0$.
 
 \paragraph{Simulaciones.}
-Comparamos dos modelos de atención, con $n$ de $16$ a $2048$ y 10 semillas:
-(a)~el modelo que usan los autores en su código, $A = \softmax(G)$ con $G$
-fija de entradas i.i.d.\ $\mathcal N(-\tfrac{\log 2}{2}, \log 2)$, que es una
-matriz de Markov i.i.d.; y (b)~la atención softmax de~\eqref{eq:atencion} con
-$\sigma_{qk} = 1$.
+Comparamos dos modelos, con $n$ de $16$ a $2048$ y 10 semillas: (a)~el que
+usan los autores en su código, $A = \softmax(G)$ con $G$ de entradas i.i.d.\
+$\mathcal N(-\tfrac{\log 2}{2}, \log 2)$, que no depende de~$X$, y (b)~la
+atención softmax de~\eqref{eq:atencion} con $\sigma_{qk} = 1$.
 En la \cref{fig:exp1}, $\sigma_1(A)$ tiende a~$1$ ($1{,}0002$ con $n = 2048$) y
 $\sigma_2(A)$ cae con pendiente $-0{,}50$ en~(a) y $-0{,}49$ en~(b)
 (ajuste con $n\ge 64$). En~(a), $\sqrt n\,\sigma_2 \approx 2{,}0$--$2{,}1$,
@@ -82,16 +75,13 @@ lo que da el razonamiento del párrafo anterior. Con el arreglo de la
 
 \paragraph{Temperatura.}
 Dividir los logits por una temperatura $\tau$ equivale a tomar
-$\sigma_{qk} = 1/\sqrt\tau$. Con $\tau \ge 1$ (atención más uniforme) el gap y
-el colapso aparecen igual que antes, ya con $n$ pequeño. Con $\tau$ pequeña
-(atención más ``picuda''), en cambio, no se ven en el rango simulado: con
-$\tau = 0{,}25$ y $n = 2048$, $\sigma_2(A) \approx 1{,}4$ no decrece y
-$\sr(\Sigma) \approx 55$. El teorema sigue siendo cierto, pero es asintótico:
-cuanto más grandes son los logits, mayor tiene que ser $n$ para que se cumpla.
+$\sigma_{qk} = 1/\sqrt\tau$. Con $\tau \ge 1$ el colapso aparece enseguida, pero
+con $\tau = 0{,}25$ no se ve ni con $n = 2048$ ($\sr(\Sigma) \approx 55$): el
+teorema es asintótico, y cuanto mayores son los logits, mayor tiene que ser~$n$.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{exp1_gap_vs_n}
+  \includegraphics[width=0.85\linewidth]{exp1_gap_vs_n}
   \caption{Valores singulares $\sigma_1$ y $\sigma_2$ de la matriz de atención
     frente a $n$ (media $\pm$ desviación típica, 10 semillas). (a)~Modelo de
     Markov de los autores, con la curva teórica $2/\sqrt n$. (b)~Atención
@@ -102,7 +92,7 @@ cuanto más grandes son los logits, mayor tiene que ser $n$ para que se cumpla.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{exp2_rank_vs_n}
+  \includegraphics[width=0.85\linewidth]{exp2_rank_vs_n}
   \caption{Colapso de rango en anchura con una capa, $Y = AX\Wv$ y $XX^{\top} = I$.
     (a)~Rango estable de $\Sigma = YY^{\top}$: sin arreglo se queda en~$1$;
     con $\Aperp$ crece linealmente con~$n$. La línea punteada es el de la
