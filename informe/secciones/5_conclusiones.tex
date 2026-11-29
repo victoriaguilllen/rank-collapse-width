@@ -5,16 +5,18 @@ Las simulaciones confirman la idea central de \textcite{naitsaada2025mind}. En
 la inicialización, la matriz de atención tiene un valor singular igual a~$1$ y
 el resto de orden $1/\sqrt n$, y por eso una sola capa ya junta todos los
 tokens cerca de su media cuando la secuencia es larga. Al apilar capas, el
-rango cae a~$1$ desde la primera y el gradiente crece como $(\sqrt n)^{L}$.
+rango cae a~$1$ desde la primera, y $A$ no frena el crecimiento del
+gradiente que introduce $\Wv$ ($\approx\sqrt n$ por capa).
 Quitar la dirección~$\ones$ con $\Aperp$ corrige las dos cosas en el modelo
 de los autores: el rango se mantiene al nivel de una red sin gap y el
 gradiente queda estable.
 
-Dos resultados no coinciden del todo con el paper. Con la atención softmax el
-gap existe, pero $\sqrt n\,\sigma_2(A)$ se queda en $\approx 3{,}1$ y no en~$2$,
-probablemente porque sus entradas no son independientes. Y el stable rank llega a~$1$ más
-despacio de lo que dicen las cotas: como $n^{1-2\ell}$ en la capa~$\ell$, no
-como $n^{1-4\ell}$. Ninguna de las dos cosas cambia las conclusiones.
+Dos resultados merecen un comentario. Con la atención softmax,
+$\sqrt n\,\sigma_2(A) \approx 3{,}1$: el \cref{teo:gap} no da esta constante,
+que solo es exactamente~$2$ para matrices de Markov i.i.d. Y el stable rank
+llega a~$1$ más despacio de lo que dicen las cotas del paper: como
+$n^{1-2\ell}$ en la capa~$\ell$, no como $n^{1-4\ell}$. Ninguna de las dos
+cosas cambia las conclusiones.
 
 El trabajo tiene varias limitaciones. Todo el análisis es en la
 inicialización: no hemos entrenado ninguna red, y no sabemos si el gap
